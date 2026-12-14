@@ -1,0 +1,6 @@
+/* Full-height chain so the Fiori elements page fills the window.
+   Without it the app container is 0px high and the page renders invisible (white page).
+   Kept in a file, not inline, so index.html stays CSP-compliant. */
+html, body, body > div, #container, #container-uiarea {
+    height: 100%;
+}

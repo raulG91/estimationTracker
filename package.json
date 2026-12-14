@@ -1,0 +1,54 @@
+{
+  "name": "estimationTracker",
+  "version": "1.0.0",
+  "description": "A simple CAP project.",
+  "repository": "<Add your repository here>",
+  "license": "UNLICENSED",
+  "private": true,
+  "dependencies": {
+    "@cap-js/sqlite": "^3.1.1",
+    "@sap/cds": "^10.1.1",
+    "@sap/xssec": "^4",
+    "express": "^4"
+  },
+  "devDependencies": {
+    "@cap-js/cds-test": "^1.0.2",
+    "@cap-js/cds-types": "^0.20.0"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "start": "cds-serve"
+  },
+  "cds": {
+    "requires": {
+      "db": {
+        "kind": "sqlite",
+        "credentials": {
+          "url": "db.sqlite"
+        }
+      },
+      "[development]": {
+        "auth": {
+          "kind": "mocked",
+          "users": {
+            "maintainer": { "password": "", "roles": ["Maintainer"] },
+            "maintainer2": { "password": "", "roles": ["Maintainer"] },
+            "viewer": { "password": "", "roles": ["Viewer"] },
+            "guest": { "password": "", "roles": [] }
+          }
+        }
+      },
+      "[production]": {
+        "db": {
+          "kind": "sqlite",
+          "credentials": {
+            "url": ":memory:"
+          }
+        },
+        "auth": "xsuaa"
+      }
+    }
+  }
+}

@@ -1,0 +1,22 @@
+node_modules/
+target/
+_out/
+gen/
+
+.cdsrc-private.json
+default-*.json
+*.sqlite
+
+# MTA
+mta_archives/
+*_mta_build_tmp
+*.mtar
+# UI5 build output (app/*/dist) and the zips collected for the HTML5 repo deployer
+dist/
+resources/
+
+# Other
+.DS_Store
+
+# @cap-js/cds-typer
+@cds-models

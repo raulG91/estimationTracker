@@ -1,0 +1,161 @@
+_schema-version: '3.1'
+ID: estimationTracker
+version: 1.0.0
+description: Integration estimation tracker (demo - in-memory SQLite, SAP Build Work Zone)
+parameters:
+  enable-parallel-deployments: true
+  deploy_mode: html5-repo
+
+modules:
+  # CAP server - deployed from the project root (not gen/srv) so the db/data CSVs and
+  # the app/*.cds annotations are included. SQLite runs in memory (package.json [production]).
+  - name: estimationTracker-srv
+    type: nodejs
+    path: .
+    parameters:
+      buildpack: nodejs_buildpack
+      memory: 256M
+      disk-quota: 512M
+      instances: 1                # in-memory SQLite: each instance would have its own DB
+      host: ${space}-estimationtracker-srv 
+    build-parameters:
+      builder: custom
+      commands: []                  # nothing to build; the buildpack runs npm ci (prod deps only)
+      ignore:
+        - node_modules/
+        - db.sqlite*                # local DB incl. -shm/-wal side files
+        - Makefile*.mta             # temporary file mbt writes while building
+        - AGENTS.md
+        - CLAUDE.md
+        - skills-lock.json
+        - eslint.config.mjs
+        - test/
+        - specs/
+        - .agents/
+        - .claude/
+        - .vscode/
+        - app/*/node_modules/
+        - app/*/dist/
+        - resources/
+        - mta_archives/
+        - "*_mta_build_tmp"
+    requires:
+      - name: estimationTracker-auth
+    provides:
+      - name: srv-api
+        properties:
+          srv-url: ${default-url}
+
+  # UI apps - built with the UI5 CLI and zipped (ui5.yaml -> ui5-task-zipper)
+  - name: estimationtracker-interfaces
+    type: html5
+    path: app/interfaces
+    build-parameters:
+      build-result: dist
+      builder: custom
+      commands:
+        - npm install
+        - npm run build
+      supported-platforms: []
+
+  - name: estimationtracker-masterdata
+    type: html5
+    path: app/masterdata
+    build-parameters:
+      build-result: dist
+      builder: custom
+      commands:
+        - npm install
+        - npm run build
+      supported-platforms: []
+
+  # Uploads the zipped apps to the HTML5 Application Repository
+  - name: estimationTracker-app-content
+    type: com.sap.application.content
+    path: .
+    requires:
+      - name: estimationTracker-html5-repo-host
+        parameters:
+          content-target: true
+    build-parameters:
+      build-result: resources
+      requires:
+        - name: estimationtracker-interfaces
+          artifacts:
+            - interfaces.zip
+          target-path: resources/
+        - name: estimationtracker-masterdata
+          artifacts:
+            - masterdata.zip
+          target-path: resources/
+
+  # Destinations the Work Zone managed approuter uses to find the apps and our XSUAA
+  - name: estimationTracker-destination-content
+    type: com.sap.application.content
+    requires:
+      - name: estimationTracker-destination
+        parameters:
+          content-target: true
+      - name: estimationTracker-html5-repo-host
+        parameters:
+          service-key:
+            name: estimationTracker-html5-repo-host-key
+      - name: estimationTracker-auth
+        parameters:
+          service-key:
+            name: estimationTracker-auth-key
+    parameters:
+      content:
+        instance:
+          existing_destinations_policy: update
+          destinations:
+            - Name: estimationTracker-html5-repository
+              ServiceInstanceName: estimationTracker-html5-repo-host
+              ServiceKeyName: estimationTracker-html5-repo-host-key
+              sap.cloud.service: estimationtracker.service
+            - Name: estimationTracker-auth
+              Authentication: OAuth2UserTokenExchange
+              ServiceInstanceName: estimationTracker-auth
+              ServiceKeyName: estimationTracker-auth-key
+              sap.cloud.service: estimationtracker.service
+    build-parameters:
+      no-source: true
+
+resources:
+  - name: estimationTracker-auth
+    type: org.cloudfoundry.managed-service
+    parameters:
+      service: xsuaa
+      service-plan: application
+      path: ./xs-security.json
+      config:
+        xsappname: estimationTracker-${org}-${space}
+        tenant-mode: dedicated
+
+  - name: estimationTracker-destination
+    type: org.cloudfoundry.managed-service
+    parameters:
+      service: destination
+      service-plan: lite
+      config:
+        HTML5Runtime_enabled: true
+        version: 1.0.0
+        init_data:
+          instance:
+            existing_destinations_policy: update
+            destinations:
+              - Name: srv-api               # referenced by both apps' xs-app.json
+                URL: ~{srv-api/srv-url}
+                Authentication: NoAuthentication
+                Type: HTTP
+                ProxyType: Internet
+                HTML5.DynamicDestination: true
+                HTML5.ForwardAuthToken: true
+    requires:
+      - name: srv-api
+
+  - name: estimationTracker-html5-repo-host
+    type: org.cloudfoundry.managed-service
+    parameters:
+      service: html5-apps-repo
+      service-plan: app-host

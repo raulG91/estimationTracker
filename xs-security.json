@@ -1,0 +1,53 @@
+{
+  "scopes": [
+    {
+      "name": "$XSAPPNAME.Viewer",
+      "description": "Viewer"
+    },
+    {
+      "name": "$XSAPPNAME.Maintainer",
+      "description": "Maintainer"
+    }
+  ],
+  "attributes": [],
+  "role-templates": [
+    {
+      "name": "Viewer",
+      "description": "Read interfaces, systems and activities",
+      "scope-references": [
+        "$XSAPPNAME.Viewer"
+      ],
+      "attribute-references": []
+    },
+    {
+      "name": "Maintainer",
+      "description": "Create, edit and delete interfaces, systems and activities",
+      "scope-references": [
+        "$XSAPPNAME.Maintainer"
+      ],
+      "attribute-references": []
+    }
+  ],
+  "role-collections": [
+    {
+      "name": "EstimationTracker_Viewer",
+      "description": "Estimation Tracker - read only",
+      "role-template-references": [
+        "$XSAPPNAME.Viewer"
+      ]
+    },
+    {
+      "name": "EstimationTracker_Maintainer",
+      "description": "Estimation Tracker - full maintenance",
+      "role-template-references": [
+        "$XSAPPNAME.Maintainer"
+      ]
+    }
+  ],
+  "oauth2-configuration": {
+    "redirect-uris": [
+      "https://*.cfapps.*.hana.ondemand.com/**",
+      "https://*.launchpad.cfapps.*.hana.ondemand.com/**"
+    ]
+  }
+}

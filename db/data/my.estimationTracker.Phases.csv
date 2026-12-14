@@ -1,0 +1,5 @@
+code;name;descr
+01_PREPARE;01 - Prepare;01 - Prepare Phase
+02_EXPLORE;02 - Explore;02 - Explore Phase
+03_REALIZE;03 - Realize;03 - Realize Phase
+04_DEPLOY;04 - Deploy;04 - Deploy Phase

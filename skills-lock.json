@@ -1,0 +1,23 @@
+{
+  "version": 1,
+  "skills": {
+    "sap-cap-capire": {
+      "source": "secondsky/sap-skills",
+      "sourceType": "github",
+      "skillPath": "plugins/sap-cap-capire/skills/sap-cap-capire/SKILL.md",
+      "computedHash": "e0ead60fd6f21a0ce6c10eb947a3915083109b3dea1eb420ebb38e0843844349"
+    },
+    "sap-fiori-guidelines": {
+      "source": "sap/ai-skills-library",
+      "sourceType": "github",
+      "skillPath": "skills/sap-fiori-guidelines/SKILL.md",
+      "computedHash": "04f60696d01a02fd86b158962ed0f828f4d4ac8cac9331e1d6311e6e7acc225e"
+    },
+    "ui5-best-practices": {
+      "source": "ui5/plugins-coding-agents",
+      "sourceType": "github",
+      "skillPath": "plugins/ui5/skills/ui5-best-practices/SKILL.md",
+      "computedHash": "b1c6408e6bb340be0231b26205bbd5830f90d2885725f1e85542480bc7b7eae5"
+    }
+  }
+}

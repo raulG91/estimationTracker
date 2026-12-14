@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en" class="sapUShellFullHeight">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Estimation Tracker</title>
+    <!--
+        T043: local launchpad sandbox with two tiles, Interface Catalog and Master Data (FE-FR-1, FE-NFR-4).
+        Served by `cds watch` at http://localhost:4004/launchpage.html (app/ is served at the root).
+        No inline scripts or styles (CSP), so the configuration and start-up code are in launchpage/.
+        Load order matters:
+        1. launchpage/config.js sets window["sap-ushell-config"] (the tiles and their apps)
+        2. sandbox.js registers the launchpad boot task, which reads that configuration
+        3. sap-ui-core.js starts UI5 (same CDN and Horizon theme as the apps' index.html)
+        4. launchpage/init.js (on-init module) creates the launchpad and places it in #content
+        sandbox.js is deprecated since UI5 1.136; its successor (sap/ushell/sandbox) is not on the CDN.
+        It still works in 1.154 and logs a deprecation warning in the console.
+    -->
+    <script src="launchpage/config.js"></script>
+    <script id="sap-ushell-bootstrap"
+        src="https://ui5.sap.com/test-resources/sap/ushell/bootstrap/sandbox.js">
+    </script>
+    <script id="sap-ui-bootstrap"
+        src="https://ui5.sap.com/resources/sap-ui-core.js"
+        data-sap-ui-libs="sap.m, sap.ushell"
+        data-sap-ui-theme="sap_horizon"
+        data-sap-ui-compat-version="edge"
+        data-sap-ui-async="true"
+        data-sap-ui-frame-options="trusted"
+        data-sap-ui-resource-roots='{ "estimationtracker.launchpage": "./launchpage/" }'
+        data-sap-ui-on-init="module:estimationtracker/launchpage/init">
+    </script>
+</head>
+<body class="sapUiBody sapUShellFullHeight">
+    <div id="content" class="sapUShellFullHeight"></div>
+</body>
+</html>

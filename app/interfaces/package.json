@@ -1,0 +1,13 @@
+{
+  "name": "interfaces",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Interface Catalog - built and zipped for the HTML5 Application Repository (mta.yaml)",
+  "scripts": {
+    "build": "ui5 build preload --clean-dest"
+  },
+  "devDependencies": {
+    "@ui5/cli": "^4",
+    "ui5-task-zipper": "^3"
+  }
+}
